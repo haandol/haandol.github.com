@@ -8,7 +8,7 @@ tags: software-factory codebase multi-repo coding-agent ddd microservices ontolo
 publish: true
 published: true
 date: 2026-11-25 19:01:31 +0900
-last_modified_at: 2026-11-27 15:28:14 +0900
+last_modified_at: 2026-11-29 10:33:52 +0900
 lang: en
 translation_key: enterprise-codebase-management
 korean_url: /2026/11/25/enterprise-codebase-management.html
@@ -33,24 +33,20 @@ Delivering that code fast enough also matters in a software factory. Anthropic r
 
 In domain-driven design (DDD), a bounded context (BC) is the scope within which a business model and its terms have consistent meanings. As long as the behavior promised across that boundary holds, a provider can change and deploy its implementation independently.[^2] I think the same principle applies to the development environment. **Once a snapshot of the BC has been checked out and prepared, its code, team conventions, adopted external contracts, and tests should be sufficient to explain and verify a routine change.** This holds whether a repository contains several contexts or a context draws code from several packages.
 
-Start by checking out the consumer’s commit. Use its lockfile or dependency manifest to install the selected releases and fetch source dependencies at their pinned commits. If the order code calls a shared money calculation library directly, the version of its code needed to understand the calculation and verify a change should be available locally. For a payment service called over the network, prepare its published client, API specification, and matching contract tests or test doubles.[^16]
+Suppose the orders service sends refund notifications. If it calls a shared library to calculate amounts, the agent needs to be able to read and build against the library version the orders team adopted. Chromium does something similar. It records the V8 revision that goes with its browser code and fetches that source when a developer prepares a workspace.[^19]
 
-The open-source Chromium browser project offers a concrete example of workspace setup. Its `DEPS` file records repository URLs and commit hashes for Git dependencies such as V8. Running `gclient sync` brings those source revisions into the working directory.[^19] Doing this when creating a workspace or upgrading a dependency lets the agent read successive files without querying a remote repository each time.
-
-Suppose orders uses payments v1 and v2 introduces a refund completion event. The version that enters the workspace below is the one orders selected. A new deployment by payments alone does not change that input.
+What does orders need from the payments service it calls over the network? To send the notification, the team needs to know **when it can tell a customer that the refund is complete**. Suppose payments publishes a v1 specification promising to emit the event once the money has been returned, along with a sample message. Orders can commit a copy alongside its code and install the matching client.[^16]
 
 {% raw %}
 ```mermaid
 flowchart TD
-    O["Order service commit and dependency declarations"] --> P["Workspace setup · sync declared versions"]
-    V["Payments client and specification<br/>Shared library source"] -->|Selected release or commit| P
-    P --> W["Prepared local workspace<br/>Source, dependencies, contracts, team guidance, tests"]
-    W --> A["Agent changes notification code"] --> T["Local build and contract checks"]
-    U["Orders adopts payments v2"] -->|Commit the version change| O
+    O["Orders repository<br/>Notification code, v1 contract, tests"] --> W["Orders team’s local workspace"]
+    V["Versions pinned by orders<br/>Payments client and shared library"] -->|Sync during setup| W
+    W --> A["Agent edits notification"] --> T["Build and test locally"]
 ```
 {% endraw %}
 
-A simple way to check is to turn off company-wide search once setup is complete and ask the agent to change the refund notification text. It should be able to open the definition of the payments client method it calls, edit the order code, and build locally. With the payments v1 test double it can check that it waits while the status is “accepted” and sends the notification only when it is “complete.” If each task requires another fetch of the client source or specification, include that material in workspace setup. Whether the services work together in an actual deployment is a separate integration check.
+Once setup is complete, turn off company-wide search and ask the agent to show the refunded amount in the customer notification. It should be able to find the `amount` field of the `RefundCompleted` event in its local v1 specification, edit the order code, and use the sample message from payments to test that the customer sees the right amount. An integration test checks whether the deployed services keep that promise together.
 
 ## 1. Spotify finds consumers across the company and proposes changes in their repositories
 
@@ -68,7 +64,7 @@ In my work at Amazon, that division of responsibility carries over to the reposi
 
 At Amazon I use MCP (Model Context Protocol) tools to search internal code and unstructured documents such as wiki pages. The internal code search service offers both text matching and semantic search using embeddings of the code itself. An agent might start by searching the docs for “refund complete” and learn the name the payments team uses for the event. Searching the code for that name can lead it to the event definition and to tests in services that already handle it. The agent can start without knowing a repository or function name.
 
-In **discover globally, understand locally**, discovery is for questions the workspace leaves open. If the local test guide says how to wait for asynchronous work, use it. When choosing a new test pattern, look at examples from other teams. Once the team adopts a pattern, record it in its own guide or linter so the next task can use it directly.
+I think of this as **discover globally, understand locally**. If our test guide already explains how to wait for asynchronous work, the agent can use it directly. When we need a new pattern, we can look at examples from other teams. Once we adopt one, it belongs in our guide or linter so the next task can use it too.
 
 Google reports that about a third of its human developers’ code searches were for examples of how others had done something. It also explains why a production investigation needs code from the time of the incident.[^17] I want that kind of search to be easy to reach in a software factory. If routine edits to the same feature repeatedly require another team’s source, first check for dependency code or contracts missing from the workspace.
 
@@ -78,17 +74,9 @@ An OpenAI team building a product with Codex also keeps the material its agent n
 
 The Claude Code team describes a deliberate choice to let the agent **find its own context**. An early internal version indexed the codebase in a vector database and handed Claude relevant snippets before each response. Giving Claude a `Grep` tool let it choose what to search for and read the matching files to gather the context it needed.[^9]
 
-OpenAI's *Codex Prompting Guide* shows a similar choice in the agent's instructions. Its recommended starter prompt, refined through internal evaluations, tells the model to prefer `rg` (ripgrep) when searching text and `rg --files` when listing files. When adding a separate semantic search tool, OpenAI even suggests making its results look different from the ripgrep output the model is accustomed to.[^14]
+OpenAI’s *Codex Prompting Guide* recommends `rg` (ripgrep) for text searches and `rg --files` for listing files.[^14] An agent working on orders could read an event name in the local payments specification, then use it to find the notification code and tests.
 
-What stands out to me in both cases is that **the agent can use a clue in the working repository to choose its next search**. To add a refund notification to the order service, it can read the payments version from the lockfile, then search for callers and tests using the name in the local specification.
-
-#### Why Cursor moved from codebase embeddings to local grep
-
-Cursor stopped precomputing embeddings of the repository for agent code search. The Cursor team says that as models got better at finding code with grep, a separate semantic search tool offered little additional benefit. The agent now uses Instant Grep to search the working directory when it needs context, then opens the matching files to read the source.[^8]
-
-Instant Grep builds a **local text index** to cut the time the agent spends waiting for a scan. The Cursor team reports routinely seeing individual `ripgrep` calls take more than 15 seconds in large monorepos. For example, every match for `Refund(Completed|Failed)` must contain `Refund`. Instant Grep looks up character sequences (sparse n-grams) from the pattern in its local index to narrow the candidate files, then checks their contents with the regex.[^18]
-
-Cursor builds the index against a Git commit and tracks edits by the user and the agent in a layer on top. An agent can therefore find `RefundCompleted` in a test it just edited, even before committing the change.[^18]
+Cursor also says it stopped precomputing codebase embeddings for agent search as models got better at finding code with grep.[^8] Its Instant Grep tool uses a local text index to cut the wait for repeated searches in a large repository. An agent can find a test it just edited, even before committing it.[^18]
 
 ## 3. Five principles for applying microservice design across repositories
 
@@ -104,7 +92,26 @@ Microservices work together through APIs. The knowledge agents need when they wo
 4. **The central catalog records where knowledge lives, who owns it, and how services relate.** Making catalog entries searchable with the same tool lets an agent look up refunds, locate the specification owned by payments, and identify orders as a consumer. Payments maintains the definitions of the refund statuses in the original specification.
 5. **Sync the required versions during workspace setup.** Orders pins its client and shared libraries in its lockfile. It pins a commit for any specification or source that isn't packaged. The agent reads those prepared files locally.
 
-An agent may discover a payments v2 refund event in company-wide search, but customers will get no notification if order code integrated with v1 waits for it. When orders chooses to adopt v2, it checks that payments supports the new contract in the target environment, updates its version declaration, syncs the new client and specification, then changes the notification code and tests together.
+### What changes for orders on the day payments releases v2?
+
+When I started designing CodeGrep, a company-wide code search tool inspired by this article, the question I kept coming back to was **when another team actually needs to get involved**. If payments moves an internal file and the refund event keeps its meaning and format, orders can carry on. If payments renames the refund amount field from `amount` to `refundedAmount`, services that read the old name will no longer find the amount in the new message.
+
+Before announcing the change, payments has two questions. Which repositories declare that they use the v1 contract? Where does the code actually read the `RefundCompleted` event? Suppose only orders shows up in the declarations, but the returns service also shows up in the code search. Payments can now check with returns about whether it uses that field.
+
+{% raw %}
+```mermaid
+sequenceDiagram
+    participant P as Payments
+    participant O as Orders
+    Note over P,O: Orders uses the v1 payments contract
+    P->>P: Search across teams for affected consumers
+    P->>O: Publish v2, field changes and v1 support dates
+    Note over O: Test today’s notification edit locally on v1
+    O->>O: Update code and tests with the v2 spec and sample
+```
+{% endraw %}
+
+As long as payments supports v1, orders can choose when to move. If today’s task is to change the wording of the notification, the agent tests against the v1 sample already in the repository. When orders is ready to switch, it checks that the target environment supports v2 and updates the contract alongside the code that uses it. A developer can then return to either orders commit and rerun its tests with the field name that applied at the time.
 
 ## 4. Model business processes in the language of the people who run them
 
@@ -128,105 +135,35 @@ Even if several teams keep their ontologies in a shared company repository, **th
 
 When processes get complex, I find it useful to borrow the C4 model's idea of **viewing the same subject at different levels of zoom**. Just as C4 moves from a whole system to its components, a business overview can show where returns, logistics, and payments hand work to one another. Someone changing advance refunds can then zoom into the returns process to see who approves one and when it can be issued before collection. Both views belong to the top layer, the business ontology.[^12]
 
-I built two plugins around this structure, `ontology-writer` and `adr-writer`. The first stores the business model as Turtle under `docs/ontology/` in the project and connects the steps that require software to the ADRs for the features that carry them out. The second records feature guarantees and design rationale in `docs/adr/`. Its `/adr-impl` workflow implements and tests those guarantees. Back in `ontology-writer`, `/ontology-align` checks that the features work together to carry out the business process.[^13]
+I built `ontology-writer` and `adr-writer` around this structure. When the returns team changes its advance refund rule, the ontology points to the relevant ADR. The team can follow that decision through to the code and tests that check it.[^13]
 
 ## 5. Company-wide search for questions the workspace cannot settle
 
-Adopting a new or changed contract calls for the owner's published specification. Checking a convention calls for examples, and investigating an incident calls for the code at the deployed commit. A single tool can serve these three purposes.
+Suppose orders wants to test its rule that a customer gets one notification even if the refund event arrives twice. The local tests have no example of delivering the same message twice. This is a good time to ask the agent, “How do other teams test for duplicate notifications?” The part worth borrowing is how another team reproduces duplicate delivery. The orders team’s own rule determines how many notifications its test should expect.
 
-### Why GitHub estimated the cost of a full scan
+### Using OpenSearch to find examples and investigate an incident
 
-If an agent can find a string with `ripgrep` in its working directory, could a company-wide search just run the same command in every repository? GitHub worked through that question in its 2023 code search beta. On an eight-core Intel machine, ripgrep took 2.769 seconds to run an exhaustive regular expression search on a 13 GB file cached in memory, about 0.6 GB per second per core.[^15]
+Scanning all the source on every query comes at a cost. GitHub measured how quickly ripgrep could scan a file held in memory. At that rate it estimated that scanning the 115 TB in its search corpus would occupy 2,048 cores for about 96 seconds. GitHub’s code search uses a text index to narrow the candidate files before checking their contents.[^15]
 
-GitHub extrapolated that measurement to the 115 TB in its search corpus. Even with all the code in memory and work divided perfectly among 32 servers with 64 cores each, GitHub estimated that one query would occupy **all 2,048 cores for about 96 seconds**. At roughly 0.01 queries per second for the cluster, everyone else would have to wait.[^15]
-
-GitHub's own code search engine, Blackbird, selects character sequences called n-grams to index and records which files contain each one. Intersecting the lists for the grams in a query narrows the set of files whose contents need checking.[^15] The same principle applies to internal search. A company-wide text index narrows the candidate files, and the agent can search the source directly in the version pinned by the working repository. This keyword path needs no embeddings.
-
-### An MCP tool for keyword and similarity search with OpenSearch
-
-One idea worth borrowing from Amazon’s internal Builder MCP is to give the agent a single tool, `search_code`, and let a search service query OpenSearch behind it. Whether to call it depends on what the agent can establish locally. If the order code, adopted payments contract, team guidance, and tests settle the question, the change can be completed without a search call. For questions that do cross a repository boundary, the proposed tool takes both a **search mode** and a **purpose**.[^5]
-
-| `purpose` | When a cross-repository search helps | How to use the result |
-| --- | --- | --- |
-| `example` | Find how another team tests duplicate notifications or uses a shared library. | Code, tests, and guides supply examples. The local team's guidance, linter, and tests determine whether the pattern fits. |
-| `contract` | Discover a new service or upgrade a dependency from v1 to v2. | For a new integration, choose a supported version from the owner's published specifications. For an upgrade, compare the local specification with the target version and its change notes. Run contract tests against the chosen version in either case. |
-| `debug` | A call conforms to the v1 contract, yet its response or event differs from expectations and local logs and tests don't explain why. | Read the implementation at the commit identified in the actual deployment or installed package. If it diverges from the specification, take a reproduction to the owning team. Adopting that behavior as a requirement calls for a contract change. |
-
-`mode=keyword` looks up words or identifiers in an OpenSearch inverted index of source files and documents. `mode=similarity` finds functions by comparing a description of the desired behavior with vectors of function bodies. Contract searches use `keyword`. The index records the owning team's release declarations for specifications and change notes. A test in another team's repository mentioning the same field can't qualify as a published contract.
+In the design I propose, the agent can call an MCP tool to search company code and documents through OpenSearch when it needs to. A keyword search works for a known event or field. When the function name is unknown, a description such as “notify once when the same event arrives twice” can turn up similar functions. The results point to source the team can read and identify its revision.[^5]
 
 {% raw %}
 ```mermaid
-flowchart TB
-    S["Checkout or dependency version change"] --> B["Sync pinned code and contracts"]
-    B --> L["Hand the agent a local workspace<br/>Source, dependencies, contracts, conventions, tests"]
-    L -->|Routine change| D["Implement and verify in the working repository"]
-    L -->|External evidence needed| M["search_code MCP<br/>example · contract · debug"]
-    M --> Q["Search API · caller, source kind, revision"]
-    Q -->|keyword| T[("OpenSearch · file text index")]
-    Q -->|similarity · example/debug| E["Embed query"] --> V[("OpenSearch · function vector index")]
-    G["Git changes · owner release declarations"] --> W["Text queue and worker"] --> T
-    G --> F["Vector queue and worker"] --> V
-    T --> P["Check current read access per hit"]
-    V --> P
-    P --> R["Source kind, evidence role, owner<br/>Commit-pinned link"]
-    R -->|Check against local rules| D
+flowchart TD
+    Q["Agent requests company-wide search via MCP"] --> K["OpenSearch keyword search<br/>Example: RefundCompleted"]
+    Q --> S["OpenSearch similarity search<br/>Example: suppress duplicate notifications"]
+    K --> R["Check accessible source and revision"]
+    S --> R
+    R --> E["See how another team’s test<br/>reproduces duplicate delivery"]
+    R --> D["Compare the deployed code<br/>with its contract during an incident"]
 ```
 {% endraw %}
 
-#### Choosing a purpose and calling the tool
+Another team’s recent code will often do for a test example. If a customer received two notifications last night, a fix might already be in the code that turns up today. The agent needs the commit from last night’s deployment record. If search doesn't cover that revision, the tool should say so, and the agent can open that commit directly.
 
-The payments v2 specification that orders has adopted names the event `RefundCompleted`. The orders team’s architecture decision record (ADR) says the customer should get one notification even if the event arrives twice. Suppose the local tests have no example of simulating duplicate delivery and the team wants to see how others test it. Here are the parameters for two MCP `tools/call` requests.
+If a file has moved and search still points to its old path, the agent might conclude the file is gone. In CodeGrep I plan to prioritize updates to the text index and show how recent the results are. The service also needs to check access when it returns a result. A team that lost access today should no longer see code it could read yesterday.
 
-```json
-{
-  "name": "search_code",
-  "arguments": {
-    "purpose": "example",
-    "mode": "similarity",
-    "query": "send a customer notification only once when the same event arrives twice"
-  }
-}
-```
-
-Suppose the first search finds a function named `notifyOnce` in the notifications team's repository. The agent can now search that team's test files for the name. How those tests simulate duplicate delivery is a useful example. The orders ADR still determines what the order code must guarantee.
-
-```json
-{
-  "name": "search_code",
-  "arguments": {
-    "purpose": "example",
-    "mode": "keyword",
-    "query": "notifyOnce",
-    "repo": "notifications",
-    "path_glob": "**/*.test.ts"
-  }
-}
-```
-
-Even when the identifier is the same, the purpose determines which artifact to read. A team upgrading from v1 uses `purpose=contract` with the `repo` and `revision` of the payments team's v2 release. For an incident, `purpose=debug` requires **both** the repository and the commit actually running. The consumer's pinned API version and the provider's deployed commit can differ.
-
-Use `ref` for a supported branch or `revision` for an exact Git commit. The two are mutually exclusive. Omitting both searches default branches in the authorized scope. A contract search without a commit returns discovery candidates only. A contract query pinned to a commit returns only specifications and change notes published by the owner at that revision. Change notes point to what changed. The published specification defines the behavior a consumer can depend on.
-
-For each repository and commit, the service checks that indexing finished for the material the purpose and mode require. Suppose it retained only the API specification for an old deployment. A contract search can succeed at that commit, but a `debug` search for the implementation must return `revision_not_indexed` with no hits. The agent can then check out that commit directly. Return `ok` with no hits only after searching the full authorized scope and finding no matches.
-
-Each hit carries the file, line range, snippet, and commit-pinned source link, along with `owner`, `source_kind`, and `evidence_role`. A line of code can be an example in one search and diagnostic evidence about a particular deployment in another. Cap hits and snippet length and use a cursor for pagination. The [MCP tool definition (JSON)](/assets/specs/enterprise-code-search-mcp.json) specifies the required arguments and response shape.
-
-#### Keeping up with commits and permission changes
-
-A search for a newly added symbol that returns zero hits can easily mislead an agent. The symbol may be absent, the branch may be outside the index, or the workers may be catching up. Here's how I recommend handling those cases.
-
-| Situation | Proposed behavior |
-| --- | --- |
-| Release by the owning team | Record the version, source commit, and contract files declared by the owner. Keep the specifications and change notes for deployed or supported releases searchable by commit. |
-| New repository or routine push | Bulk-index the default branch and supported release branches once. On each push, queue the diff from the last applied commit. The text worker updates changed files. The vector worker embeds new functions and functions whose bodies have changed. |
-| Moves, deletions, or shifted line numbers | Reuse the vector when the embedding input and model version match. If a file moves or an earlier edit shifts a function, update its result to point to the new commit, path, and line range. Remove entries for old paths and deleted files or functions from the corresponding indexes. |
-| Missed, duplicate, or out-of-order events | Track the last successful commit per branch and record coverage separately for each commit, mode, and corpus (release artifacts or source). For example, reconcile against the actual Git branch tips nightly to catch missed updates and deletions. Replaying an event must give the same result, and an older job finishing late must not overwrite newer data. |
-| Access revoked | Consume permission-change events separately to update candidate filters. Before returning results, recheck current read access to each source repository. Omit candidates the caller cannot read. If the authorization service is unavailable, return an error and withhold the results. Bind each pagination cursor to the caller and query. |
-| Lag or partial failure | Give text and vector updates separate queues and worker capacity so keyword search keeps working when embeddings fall behind. For a branch-scoped query, show that mode's last indexed commit and time. Mark timeouts as partial and distinguish an unindexed branch from a genuine empty result. |
-
-Retry transient indexing failures with backoff. Move repeated failures to a separate queue for investigation and replay. When replacing the embedding model, keep serving the old model while populating a new vector index, then switch the query model and index together.
-
-A possible pilot target is **95% of supported-branch pushes visible in keyword search within two minutes**. Measure from receipt of the push until a search returns an added line or stops returning a deleted one. Track that delay and the age of the oldest queued job separately for similarity search. Use real keyword misses to measure how often similarity search finds the needed function before investing more capacity in it. If several tasks keep searching for the same contract version the team has already adopted, check whether its specification was left out of the workspace setup.
+Embedding functions means paying to update the affected vectors as the code changes. When commits are coming in quickly, I’d base that investment on how often similarity search finds the right function on real queries where keyword search falls short. [Proposed MCP tool specification](/assets/specs/enterprise-code-search-mcp.json)
 
 ## Closing thoughts
 
