@@ -8,7 +8,7 @@ tags: ai agent software-factory ddd ontology adr context-engineering harness-eng
 publish: true
 published: true
 date: 2026-11-17 14:42:26 +0900
-last_modified_at: 2026-11-17 14:42:26 +0900
+last_modified_at: 2026-12-03 12:16:36 +0900
 lang: en
 translation_key: software-factory-team-tooling-runbook
 korean_url: /2026/11/17/software-factory-team-tooling-runbook.html
@@ -298,7 +298,7 @@ The agent reads the necessary business context and ADRs, finds the code, makes a
 flowchart TB
     I["Task input<br/>Goal, snapshot, scope, completion criteria"] --> C["Read business criteria and current code"]
     C --> W["Plan and change code"]
-    W --> V{"Required checks<br/>and criteria met?"}
+    W --> V{"Business conditions met<br/>and required checks passed?"}
     V -->|Yes| D["Verified change and execution record<br/>Follow merge and deployment policies"]
     V -->|Failed or unverified| R{"Can we fix it within<br/>scope and remaining budget?"}
     R -->|Yes| W
@@ -308,9 +308,19 @@ flowchart TB
 
 Separate each workspace and its test data from other runs. Connect code and business-document revisions, AI model, instruction, and tool versions, evidence read, checks executed, and the termination reason in the task record. That makes it possible to distinguish an outdated explanation from a search omission, an implementation error, or a missed check.
 
-The implementation agent must not be able to weaken mandatory checks and merge policies within the same task. Missing checks and timeouts must not become successful completion. Merge only with valid checks and approvals for the current change, and connect deployment only within the scope verified against real integrations and recovery procedures.[^1]
+### Share the business rule and reserve some cases for final evaluation
 
-Interrupt and resume this path to verify that it neither executes work twice nor records failed work as successful. Once another teammate can continue from the same inputs, expand to a work queue and parallel execution.
+Suppose the team resolves the open question in the ordering example by deciding that repeated notifications for the same completed payment must confirm the order only once. Record that rule in the ordering BC’s ADR. The implementation agent can read it and run a test that sends the same notification twice in succession.
+
+For final evaluation, check the same promise with a combination of inputs held back during development. For example, confirm order A, process the payment notification for order B, then send A’s notification again. The evaluator checks that each order has exactly one confirmation record. An implementation that remembers only the last notification can pass the first test and still confirm A twice. StrongDM describes a similar practice of evaluating product behavior with user scenarios often stored outside the codebase.[^11]
+
+### Interrupt a task in the merge queue and resume it
+
+When the goal of a task is to merge a change, record its ID alongside its pull request (PR) number. Try stopping the agent immediately after it submits the PR to the merge queue. On restart, look up the existing PR by task ID. If it is still queued, follow its checks. If a check failed, send the task back for revision with the failure evidence. **Mark the task complete once the required checks and approvals have passed and the change has actually merged.**
+
+Keep mandatory checks and merge policies outside the implementation agent’s write permissions. A missing check or a timeout keeps the merge on hold. For a task that extends to deployment, define separate completion criteria. Check behavior and recovery in the integration environment, then confirm the deployment outcome.[^1]
+
+When several workers draw from the same queue, a lease can give one worker the right to process a task for a limited time. If the lease expires, the next worker uses the same task ID to look up the PR and its merge status before acting. Increase parallelism once the interruption test leaves a single PR and a completion record that agrees with the actual merge outcome.
 
 Next, evaluations or operational records can produce reproducible failures that become tasks. Distinguish product defects from environment problems, remove duplicates, and send only authorized categories through the repair path. Execution results now feed the next development task, creating the software factory loop.
 
@@ -331,7 +341,7 @@ Review BC instructions with their associated code changes, and distribute shared
 
 ### Decide where each failure should lead to a change
 
-Adding every recurring error to `AGENTS.md` only makes the instructions grow. Choose the repair according to where the failure occurred.
+In an earlier article, I divided development with agents into five steps called RFTCR. In the final step, `Reflect`, the team uses what it learned during development to update the documents and context for the next task.[^12] That step can also produce the next task itself. If order A was confirmed twice, create a task to fix the ordering code. If the checks keep missing this defect, record a separate task to improve the evaluation cases.
 
 | Problem found | Improvement to preserve |
 | --- | --- |
@@ -385,7 +395,7 @@ I think a team preparing for a software factory should first develop **the abili
 
 On that foundation, provide code explanations to newcomers, search to agents locating implementations, and an ontology and ADRs to work that requires business understanding. As verification and feedback turn failures into the next improvement, the scope of delegated work can grow.
 
-If I were starting next week, I would choose one BC and one common change. I would check whether someone could understand the business, change the code, and verify it from that snapshot without earlier conversations. Whatever a person still had to explain or do along the way would tell us which documents and tools to improve next.
+It is better to start with one BC and one common change. A scope that small makes it clear whether someone can understand the business, change the code, and verify it from that snapshot without earlier conversations. Whatever a person still has to explain or do along the way shows the team which documents and tools to improve next.
 
 [^1]: [Building a Software Factory with AWS Emulator](/en/2026/11/16/building-software-factory-with-aws-emulator.html). Expanding automation from task execution to evaluation, problem discovery, and recovery.
 [^2]: [ALPS Writer Plugins](https://github.com/haandol/alps-writer-plugins/tree/c187eca43ba0fc245fdcfae83a7a385510099362). A public project separating product requirements, business models, ADRs, implementation, and verification. This article uses its documentation as of November 17, 2026.
@@ -397,3 +407,5 @@ If I were starting next week, I would choose one BC and one common change. I wou
 [^8]: [Order-payment learning example](https://github.com/haandol/alps-writer-plugins/blob/c187eca43ba0fc245fdcfae83a7a385510099362/plugins/ontology-writer/docs/order-payment-example.md). Business material and a model for learning, not a working order service or measured verification results.
 [^9]: [Software Factory Evaluations, KPIs, and Tension Metrics](/en/2026/10/05/software-factory-evals-and-tension-metrics.html). Checking desired outcomes alongside quality that could deteriorate while pursuing them.
 [^10]: [The Two Sides of AX, Part 1: Business Automation](/en/2026/11/05/enterprise-wide-ax-essentials.html). Enabling business experts to change and improve their work through agents and connected solutions.
+[^11]: [StrongDM Software Factory](https://factory.strongdm.ai/). Evaluating behavior with user scenarios stored separately from the implementation.
+[^12]: [RFTCR, a framework for agent-driven software development](/en/2025/05/11/rftcr-framework-for-agentic-dev.html). The Reflect step carries development results into the context for subsequent work.
