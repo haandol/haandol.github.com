@@ -68,7 +68,9 @@ Return a concise report that identifies:
    distracts from the intent and article form, not just sentence-level edits.
    Preserve supported facts and qualifications.
 3. At least one consequential transition: what the reader already knows and what
-   the next passage adds. Note any missing context or needed source verification.
+   the next passage adds. Include the opening, example-name and diagram observations
+   requested by the review skill's [newcomer reading checks](../../haandol-blog-review/SKILL.md#read-the-opening-example-names-and-diagrams-as-a-newcomer).
+   Note any missing context or needed source verification.
 4. Final High/Medium/Low counts and review limits. Do not manufacture findings or
    assume that the expected outcome is a pass.
 

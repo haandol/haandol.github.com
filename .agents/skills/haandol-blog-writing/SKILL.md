@@ -16,7 +16,7 @@ Apply the repository's [title conventions](../../../AGENTS.md#title) to every Ko
 3. Draft within the stated whole-article intent and edit scope, using **Keep One Argument from Opening to Conclusion** below. A local improvement must not promote one component into the whole article's thesis. Separate conceptual overview, organizational execution, and evaluation. Keep each detail in the section whose title promises it. Before drafting the introduction or starting a new episode or topic, apply **Establish the Reader's Context** below.
 4. Apply "Remove AI Slop" and "Write for Junior Developers and Interested Non-Developers" while composing, not only after drafting. Edit paragraphs and diagrams together so they express the same causal model.
 5. After completing the Korean text, create or update its complete English version in the same task without waiting for a separate translation request. Follow **Complete Both Language Versions** below.
-6. Apply [haandol-blog-review](../haandol-blog-review/SKILL.md) as the writer's own editorial pass. Review both whole articles across its six axes, including titles, summaries, diagrams, conclusions, and citations. Fix supported issues within scope and compare the two languages before requesting the final review.
+6. Apply [haandol-blog-review](../haandol-blog-review/SKILL.md) as the writer's own editorial pass. Review both whole articles across its six axes, including titles, summaries, diagrams, conclusions, and citations. Run the [newcomer reading checks](../haandol-blog-review/SKILL.md#read-the-opening-example-names-and-diagrams-as-a-newcomer) on the introduction, the first example, and diagram coverage. Fix supported issues within scope and compare the two languages before requesting the final review.
 7. Run the mandatory [independent final review](references/independent-final-review.md) with a fresh subagent that does not inherit the drafting conversation. Its only task-specific context is a short user-grounded statement of the article's intent and the current manuscripts. Do not send drafting rationale, earlier versions, suspected defects, or previous review results. The subagent reads both versions and returns a report without editing or delegating.
 8. Read that report, assess each finding against the user's intent and the actual passage, and apply supported fixes. Repeat with a fresh, equally isolated reviewer after prose or diagram changes until the latest independent review has **High: 0 and Medium: 0** and earlier material findings have been resolved or rejected with evidence. Do not silently downgrade findings, stop at a fixed round count, or rewrite the user's position to obtain a pass. Low findings alone do not block completion.
 9. Complete the applicable validation, then report both article paths, the final independent High/Medium/Low counts, and any remaining limitations. Keep self-review and independent review results distinct. If an isolated reviewer or required evidence is unavailable, finish the work that can proceed and report the unmet final-review requirement; do not substitute self-review and call it independent. Publication still requires the user's authorization.
@@ -82,6 +82,7 @@ When writing about context abstraction, agents taking over intermediate developm
 - Match the article form in the user's intent. A technical explanation or practical guide should not default to a personal essay or progress report. Keep authorship details and work-in-progress status only when they explain evidence, a limitation, or a choice the reader needs to understand. When status is irrelevant, remove the status and any unnecessary claim it qualified together; never make an unfinished feature sound implemented. Personal experience and first-person judgment remain appropriate when the requested article actually needs them.
 - Keep paragraphs focused, with sentence length and breaks following the thought. A compact paragraph can contain a naturally connected sentence; do not chop it into short declarations to meet a sentence-length or sentence-count target.
 - Present personal interpretations as opinions: use `생각한다`, `가정한다`, `볼 수 있다`, or `지표로 삼아볼 수 있다` where needed to establish their status. Do not append the same hedge to every sentence in an already qualified paragraph.
+- State the author’s opinion plainly. Never frame advice in the author’s voice as `나라면 … 하겠다`, `저라면`, `내가 한다면`, a subject-omitted conditional such as `시작한다면 … 고르겠다`, or an English equivalent such as “If it were me, I’d…”. Give the judgment and the condition or reason that supports it. For example, write “업무 규칙만 다르다면 공통 솔루션을 쓰는 편이 낫다고 생각한다.” Keep first-person accounts of actual choices and experience, and preserve direct quotations.
 - Avoid `나는 ... 본다` when `...라고 생각한다` reads more naturally.
 - Avoid aggressive or universal claims unless a cited source establishes them or the user explicitly confirms firsthand knowledge.
 - Allow a deliberate logical leap when it follows the post's stated vision. Mark it as a hypothesis, conceptual model, or assumption rather than a measured result.
@@ -218,6 +219,8 @@ Examples show the intended reading level, not mandatory replacements:
 
 Use a diagram only when it reveals a relationship that prose makes hard to scan.
 
+For a walkthrough about an unfamiliar example system, use the introduction for the author's reason and reader's question. In the following section, introduce the example’s components, relevant data, and interactions; show the architecture there when later steps rely on it. As the walkthrough progresses, draw additional views where the reader now needs to follow a different relationship, failed request, or handoff. Use terms the reader has already met for node and arrow labels.
+
 ### Mermaid
 
 Use Mermaid for processes, ownership, comparisons, feedback loops, and relationships.
@@ -280,6 +283,9 @@ echo "raw=$(rg -c '^\{% raw %\}$' "$POST") endraw=$(rg -c '^\{% endraw %\}$' "$P
 
 # Leftover jargon / placeholders — exit 1 means clean
 rg -n 'eval|\bgate\b|TODO|TBD' "$POST"
+
+# Locate hypothetical first-person advice for editorial review in each manuscript.
+rg -ni '나라면|저라면|나 같으면|내가 한다면|(한다면|이라면)[^.\n]*겠다|if (I were|it were me)|what I would|I[’\x27]d start by' "$POST"
 
 # Internal links must use the .html form — must print 0
 rg -oN --no-filename '\]\(/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[a-z0-9-]+/\)' "$POST" | wc -l

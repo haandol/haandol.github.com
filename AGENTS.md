@@ -104,8 +104,12 @@ the article's purpose with the latest local editing request.
 After every blog draft, prose revision, or translation, run
 `.agents/skills/haandol-blog-review/SKILL.md` before reporting completion.
 This applies to `_posts/`, `_drafts/`, `_en/`, and blog copy composed in the
-conversation. Use the review skill's six axes: sentence naturalness, flow,
-theme and composition, grounded explanation, AI slop, and author voice.
+conversation. Apply the
+[newcomer reading checks](.agents/skills/haandol-blog-review/SKILL.md#read-the-opening-example-names-and-diagrams-as-a-newcomer)
+to the reason for writing, the example system's introduction, first-use
+terminology, and diagram coverage. Use the review skill's six axes: sentence
+naturalness, flow, theme and composition, grounded explanation, AI slop, and
+author voice.
 Let the LLM judge details in context and ground style comparisons in older
 author posts and current preferences. Classify concrete findings separately
 as High, Medium, or Low. List findings, apply
