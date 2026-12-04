@@ -59,6 +59,14 @@ When writing about context abstraction, agents taking over intermediate developm
 - When the draft has drifted, repair the reasoning and emphasis before aligning the title, excerpt, TL;DR, and conclusion. Do not rename the article around an accidental detour to make it appear consistent. Narrow unsupported factual claims without replacing the author's stated thesis with housekeeping advice or generic caution.
 - Give each installment in a series its own question and answer. Explain the premise it inherits, then develop the additional claim it owns. For a batch review or revision, assess every article individually; a shared topic does not justify giving them all the same conclusion.
 
+### Tell a Story Through a Case
+
+When a case helps explain the subject, enter it where someone is doing something the reader can picture. Choose the detail that makes the problem matter to that person. If the outcome differed from what they reasonably expected, put the expectation and the observation close together. The TL;DR can give the outcome up front.
+
+Follow the choices that shaped the outcome. Give the observation or constraint that made the next choice reasonable at the time. If the case opens with a concrete detail, return to it when the reader has learned enough to interpret it. A procedure can follow the order in which the reader will perform the work.
+
+For example, an article about payment retries might open with two charges on a statement for a single order. The first payment succeeded, but the confirmation never reached the customer. Seeing a timeout, the customer pressed Pay again, and the shop processed a second charge. With that sequence established, the purpose of an idempotency key is concrete. If both attempts carry the same key, the payment service can recognize the retry and return the first receipt without charging the customer again.
+
 ### Establish the Reader's Context
 
 - Make the body understandable from the introduction without the title, excerpt, or TL;DR. Those summaries do not supply premises or antecedents for the body. Introduce the necessary subject, terms, and situation in the body itself, in both languages.
