@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="251" viewBox="0 0 470 251" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Balance for one generation request</title>
+  <desc id="desc">In the Go integration test the balance was 10 before the charge, 8 after the first try, 8 after retry, and 10 after the final failure and refund.</desc>
+  <rect x="1" y="1" width="468" height="249" rx="14" fill="#ffffff" stroke="#bccbd2"/>
+  <g font-family="system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif">
+    <text x="24" y="37" fill="#172b38" font-size="23" font-weight="700" text-anchor="start">Balance for one generation request</text>
+    <text x="24" y="70" fill="#435965" font-size="17" font-weight="500" text-anchor="start">Approved cost 2 · current price 3 credits</text>
+    <line x1="45" y1="110" x2="429" y2="110" stroke="#d1dde0" stroke-dasharray="3 4"/>
+    <line x1="45" y1="168" x2="429" y2="168" stroke="#d1dde0" stroke-dasharray="3 4"/>
+    <path d="M65 110 H179 V168 H289 H406 V110" fill="none" stroke="#17655c" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="65" cy="110" r="6" stroke="#17655c" stroke-width="3" fill="#fff"/>
+    <text x="65" y="99" fill="#17655c" font-size="22" font-weight="750" text-anchor="middle">10</text>
+    <circle cx="179" cy="168" r="6" stroke="#17655c" stroke-width="3" fill="#fff"/>
+    <text x="195" y="157" fill="#17655c" font-size="22" font-weight="750" text-anchor="middle">8</text>
+    <circle cx="289" cy="168" r="6" stroke="#17655c" stroke-width="3" fill="#fff"/>
+    <text x="289" y="157" fill="#17655c" font-size="22" font-weight="750" text-anchor="middle">8</text>
+    <circle cx="406" cy="110" r="6" stroke="#17655c" stroke-width="3" fill="#fff"/>
+    <text x="406" y="99" fill="#17655c" font-size="22" font-weight="750" text-anchor="middle">10</text>
+    <text x="65" y="204" fill="#172b38" font-size="18" font-weight="650" text-anchor="middle">Approval</text>
+    <text x="65" y="228" fill="#435965" font-size="15" font-weight="500" text-anchor="middle">Before charge</text>
+    <text x="179" y="204" fill="#172b38" font-size="18" font-weight="650" text-anchor="middle">First try</text>
+    <text x="179" y="228" fill="#435965" font-size="15" font-weight="500" text-anchor="middle">Charge 2</text>
+    <text x="289" y="204" fill="#172b38" font-size="18" font-weight="650" text-anchor="middle">Retry</text>
+    <text x="289" y="228" fill="#435965" font-size="15" font-weight="500" text-anchor="middle">No new charge</text>
+    <text x="406" y="204" fill="#172b38" font-size="18" font-weight="650" text-anchor="middle">Final failure</text>
+    <text x="406" y="228" fill="#435965" font-size="15" font-weight="500" text-anchor="middle">Refund 2</text>
+  </g>
+</svg>

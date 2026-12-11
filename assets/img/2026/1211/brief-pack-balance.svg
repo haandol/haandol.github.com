@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="251" viewBox="0 0 470 251" role="img" aria-labelledby="title desc" xml:lang="ko">
+  <title id="title">생성 요청 한 건의 잔액 변화</title>
+  <desc id="desc">Go 통합 테스트에서 승인 때 잔액 10, 첫 생성 시도 뒤 8, 재시도 뒤 8, 최종 실패와 환급 뒤 10크레딧.</desc>
+  <rect x="1" y="1" width="468" height="249" rx="14" fill="#ffffff" stroke="#bccbd2"/>
+  <g font-family="system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif">
+    <text x="24" y="37" fill="#172b38" font-size="23" font-weight="700" text-anchor="start">생성 요청 한 건의 잔액 변화</text>
+    <text x="24" y="70" fill="#435965" font-size="17" font-weight="500" text-anchor="start">승인 금액 2 · 현재 가격 3 (크레딧)</text>
+    <line x1="45" y1="110" x2="429" y2="110" stroke="#d1dde0" stroke-dasharray="3 4"/>
+    <line x1="45" y1="168" x2="429" y2="168" stroke="#d1dde0" stroke-dasharray="3 4"/>
+    <path d="M65 110 H179 V168 H289 H406 V110" fill="none" stroke="#17655c" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="65" cy="110" r="6" stroke="#17655c" stroke-width="3" fill="#fff"/>
+    <text x="65" y="99" fill="#17655c" font-size="22" font-weight="750" text-anchor="middle">10</text>
+    <circle cx="179" cy="168" r="6" stroke="#17655c" stroke-width="3" fill="#fff"/>
+    <text x="195" y="157" fill="#17655c" font-size="22" font-weight="750" text-anchor="middle">8</text>
+    <circle cx="289" cy="168" r="6" stroke="#17655c" stroke-width="3" fill="#fff"/>
+    <text x="289" y="157" fill="#17655c" font-size="22" font-weight="750" text-anchor="middle">8</text>
+    <circle cx="406" cy="110" r="6" stroke="#17655c" stroke-width="3" fill="#fff"/>
+    <text x="406" y="99" fill="#17655c" font-size="22" font-weight="750" text-anchor="middle">10</text>
+    <text x="65" y="204" fill="#172b38" font-size="18" font-weight="650" text-anchor="middle">승인</text>
+    <text x="65" y="228" fill="#435965" font-size="15" font-weight="500" text-anchor="middle">차감 전</text>
+    <text x="179" y="204" fill="#172b38" font-size="18" font-weight="650" text-anchor="middle">첫 시도</text>
+    <text x="179" y="228" fill="#435965" font-size="15" font-weight="500" text-anchor="middle">2 차감</text>
+    <text x="289" y="204" fill="#172b38" font-size="18" font-weight="650" text-anchor="middle">재시도</text>
+    <text x="289" y="228" fill="#435965" font-size="15" font-weight="500" text-anchor="middle">추가 차감 0</text>
+    <text x="406" y="204" fill="#172b38" font-size="18" font-weight="650" text-anchor="middle">최종 실패</text>
+    <text x="406" y="228" fill="#435965" font-size="15" font-weight="500" text-anchor="middle">2 환급</text>
+  </g>
+</svg>

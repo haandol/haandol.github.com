@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="464" height="236" viewBox="0 0 464 236" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Accounting for all 10 credits</title>
+  <desc id="desc">Each block is one credit. Seven remain and three are spent.</desc>
+  <rect x="1" y="1" width="462" height="234" rx="14" fill="#ffffff" stroke="#bccbd2"/>
+  <g font-family="system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif">
+    <text x="24" y="36" fill="#172b38" font-size="23" font-weight="700" text-anchor="start">Accounting for all 10 credits</text>
+    <text x="24" y="74" fill="#172b38" font-size="19" font-weight="500" text-anchor="start">Before · balance 10</text>
+    <rect x="24" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <rect x="66" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <rect x="108" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <rect x="150" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <rect x="192" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <rect x="234" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <rect x="276" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <rect x="318" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <rect x="360" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <rect x="402" y="85" width="38" height="22" rx="3" fill="#dbe9f5" stroke="#215f90"/>
+    <text x="24" y="149" fill="#172b38" font-size="19" font-weight="500" text-anchor="start">After spending 3</text>
+    <rect x="24" y="161" width="38" height="22" rx="3" fill="#c6e7de" stroke="#17655c"/>
+    <rect x="66" y="161" width="38" height="22" rx="3" fill="#c6e7de" stroke="#17655c"/>
+    <rect x="108" y="161" width="38" height="22" rx="3" fill="#c6e7de" stroke="#17655c"/>
+    <rect x="150" y="161" width="38" height="22" rx="3" fill="#c6e7de" stroke="#17655c"/>
+    <rect x="192" y="161" width="38" height="22" rx="3" fill="#c6e7de" stroke="#17655c"/>
+    <rect x="234" y="161" width="38" height="22" rx="3" fill="#c6e7de" stroke="#17655c"/>
+    <rect x="276" y="161" width="38" height="22" rx="3" fill="#c6e7de" stroke="#17655c"/>
+    <rect x="318" y="161" width="38" height="22" rx="3" fill="#f9dbaa" stroke="#8d5d1e"/>
+    <rect x="360" y="161" width="38" height="22" rx="3" fill="#f9dbaa" stroke="#8d5d1e"/>
+    <rect x="402" y="161" width="38" height="22" rx="3" fill="#f9dbaa" stroke="#8d5d1e"/>
+    <line x1="24" y1="190" x2="314" y2="190" stroke="#779198" stroke-width="1.5"/>
+    <text x="169.0" y="214" fill="#172b38" font-size="19" font-weight="650" text-anchor="middle">7 left</text>
+    <line x1="318" y1="190" x2="440" y2="190" stroke="#779198" stroke-width="1.5"/>
+    <text x="379.0" y="214" fill="#172b38" font-size="19" font-weight="650" text-anchor="middle">3 spent</text>
+  </g>
+</svg>
